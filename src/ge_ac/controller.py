@@ -204,17 +204,3 @@ class AcController:
 
         raise TimeoutError(f"{code.name} didn't reach {expected} within {timeout}s")
 
-async def main() -> None:
-    ac = AcController()
-    start = time.perf_counter()
-    try:
-        await ac.connect()
-        print(f"Connected in {time.perf_counter() - start:.1f}s")
-        print("Before:", await ac.get_status())
-
-    finally:
-        await ac.disconnect()
-        print("Disconnected")
-
-if __name__ == "__main__":
-    asyncio.run(main())

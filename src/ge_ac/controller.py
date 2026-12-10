@@ -33,6 +33,9 @@ FAN_SPEEDS = {
     "high": ErdAcFanSetting.HIGH,
 }
 
+MODE_NAMES = {v: k for k, v in MODES.items()}
+FAN_NAMES = {v: k for k , v in FAN_SPEEDS.items()}
+
 @dataclass 
 class AcStatus:
     power: bool
@@ -135,8 +138,8 @@ class AcController:
 
         return AcStatus(
             power=power == ErdOnOff.ON,
-            mode=mode.name,
-            fan_speed=fan.name,
+            mode=MODE_NAMES.get(mode, mode.name.lower()),
+            fan_speed=FAN_NAMES.get(fan, fan.name.lower()),
             target_temp=int(target),
             room_temp=int(room)
         )

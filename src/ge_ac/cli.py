@@ -27,5 +27,41 @@ def build_parser() -> argparse.ArgumentParser:
 
     return parser
 
+async def run(args: argparse.Namespace) -> None:
+    ac = AcController()
+    try:
+        await ac.connect()
+
+        if args.command == "status":
+            status = await ac.get_status()
+            if args.json:
+                print(json.dumps(asdict(status)))
+            else:
+                power = "On" if status.power else "Off"
+                print(
+                    f"{power} · {status.mode} · fan {status.fan_speed} · "
+                    f"target {status.target_temp}°F · room {status.room_temp}°F"
+                )
+
+        elif args.command == "power":
+            t = await ac.set_power(args.state == "on")
+            print(f"Power {args.state} (confirmed in {t:.1f}s)")
+
+        elif args.command == "set":
+            t = await ac.set_temp(args.temp)
+            print(f"Target set to {args.temp}°F (confirmed in {t:.1f}s)")
+
+        elif args.command == "mode":
+            t = await ac.set_mode(args.mode)
+            print(f"Mode set to {args.mode} (confirmed in {t:.1f}s)")
+
+        elif args.command == "fan":
+            t = await ac.set_fan_speed(args.speed)
+            print(f"Fan set to {args.speed} (confirmed in {t:.1f}s)")
+
+    finally:
+        await ac.disconnect()
+
+
 if __name__ == "__main__":
-    print(build_parser().parse_args())
+    asyncio.run(run(build_parser().parse_args()))

@@ -39,7 +39,7 @@ async def run(args: argparse.Namespace) -> None:
             else:
                 power = "On" if status.power else "Off"
                 print(
-                    f"{power} · {status.mode} · fan {status.fan_speed} · "
+                    f"power: {power} · mode: {status.mode} · fan speed: {status.fan_speed} · "
                     f"target {status.target_temp}°F · room {status.room_temp}°F"
                 )
 
@@ -62,6 +62,13 @@ async def run(args: argparse.Namespace) -> None:
     finally:
         await ac.disconnect()
 
+def main() -> None:
+    args = build_parser().parse_args()
+    try:
+        asyncio.run(run(args))
+    except (ValueError, TimeoutError, ConnectionError) as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
 
 if __name__ == "__main__":
-    asyncio.run(run(build_parser().parse_args()))
+    main()
